@@ -64,7 +64,7 @@
           "min_island_area": 10.0,
           "min_thickness": 0.15,
           "pad_connection": 1,
-          "remove_islands": 1,
+          "remove_islands": 0,
           "thermal_relief_gap": 0.15,
           "thermal_relief_spoke_width": 0.15
         }
@@ -277,7 +277,24 @@
     "equivalence_files": []
   },
   "erc": {
-    "erc_exclusions": [],
+    "erc_exclusions": [
+      [
+        "pin_to_pin|1524000|965200|a9ea22bd-ce0a-4c5c-8ffd-c1de797186e6|ea2ef2e3-6ad5-4e34-80ec-5006f47ab3ce|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c",
+        ""
+      ],
+      [
+        "power_pin_not_driven|2844800|622300|a93c7192-8ebe-4a3a-a4ee-dc64e87804e1|00000000-0000-0000-0000-000000000000|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c|",
+        ""
+      ],
+      [
+        "power_pin_not_driven|406400|254000|25eb2a66-09d5-4bbc-b177-21afc2d0ea8d|00000000-0000-0000-0000-000000000000|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c|",
+        ""
+      ],
+      [
+        "power_pin_not_driven|673100|533400|2eaf4214-ca05-440f-b38e-ecaeab08fda4|00000000-0000-0000-0000-000000000000|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c|",
+        ""
+      ]
+    ],
     "meta": {
       "version": 0
     },
@@ -760,7 +777,7 @@
         "uuid": "3fef803a-b19b-478f-bb8a-b02ab99d827c"
       }
     ],
-    "used_designators": "#PWR1-107,AE1,C1-36,D1-68,FB1,J1-8,L1-8,M1-2,R1-12,SW1-67,U1-9,Y1-2",
+    "used_designators": "#PWR1-107,AE1,C1-36,D1-69,FB1,J1-8,L1-8,M1-2,R1-12,SW1-67,U1-9,Y1-2",
     "variants": []
   },
   "sheets": [
