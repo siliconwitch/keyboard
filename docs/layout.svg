@@ -158,12 +158,12 @@
 <rect x="332.25" y="76" width="17.5" height="16.5" rx="1.5" fill="#dee2e6" stroke="#868e96" stroke-width="0.3"/>
 <text x="341" y="85.6" font-size="3.75" text-anchor="middle" fill="#212529">→</text>
 <rect x="288.5" y="2" width="67" height="51" rx="4" fill="#cfe2ff" stroke="#1c7ed6" stroke-width="0.35"/>
-<rect x="299.5" y="16.5" width="45" height="35" rx="1.5" fill="#ffe8a3" stroke="#e67700" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
+<rect x="296" y="16.5" width="52" height="35" rx="1" fill="#ffe8a3" stroke="#e67700" stroke-width="0.35" stroke-dasharray="1.2 0.8"/>
 <rect x="296" y="16.5" width="52" height="35" rx="1" fill="none" stroke="#495057" stroke-width="0.5" stroke-dasharray="0.1 1" stroke-linecap="round"/>
 <text x="322" y="39.5" font-size="2.4" text-anchor="middle" fill="#495057">breakout pocket: 1.6 mm deep</text>
 <text x="322" y="24" font-size="3" text-anchor="middle" fill="#1864ab">TPS65 in 67 × 51 housing</text>
 <text x="322" y="30.5" font-size="2.8" text-anchor="middle" fill="#b35c00">Battery under the pad</text>
-<text x="322" y="34.5" font-size="2.6" text-anchor="middle" fill="#b35c00">5 × 35 × 45 mm</text>
+<text x="322" y="34.5" font-size="2.6" text-anchor="middle" fill="#b35c00">up to 52 × 35 × 5 mm</text>
 <rect x="317.53" y="0" width="8.94" height="7.35" rx="1" fill="#adb5bd" stroke="#495057" stroke-width="0.35"/>
 <text x="322" y="4.4" font-size="2" text-anchor="middle" fill="#212529">USB-C</text>
 <rect x="332.6" y="6.55" width="6" height="6" rx="0.6" fill="#d0bfff" stroke="#6741d9" stroke-width="0.35"/>
