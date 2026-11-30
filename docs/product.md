@@ -24,6 +24,7 @@ None yet.
 - The bottom is flat, with no switch pins poking through.
 - Wireless, running from a rechargeable battery charged over USB-C.
 - Pairs with more than one host, such as a desk computer and a media center, and switches between them.
+- A white status LED shows when the battery is charging or charged, and when the keyboard is pairing.
 
 ## Non user facing features to make the device work
 

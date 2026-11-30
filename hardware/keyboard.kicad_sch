@@ -2322,6 +2322,221 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "symbols:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://optoelectronics.liteon.com/upload/download/DS22-2006-062/LTW-C191DS5.PDF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "White LED"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Ideal part number" "LTW-C191DS5"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Order link" "https://www.digikey.com/en/products/detail/lite-on-inc/LTW-C191DS5/3198814"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.254 1.524) (xy 1.016 2.794)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.381 2.794) (xy 1.016 2.794) (xy 1.016 2.159)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 1.524) (xy 2.286 2.794)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.651 2.794) (xy 2.286 2.794) (xy 2.286 2.159)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "symbols:MM8130-2600"
 			(pin_numbers
 				(hide yes)
@@ -7607,10 +7822,6 @@
 		(uuid "37cb1ba8-dde9-4e6b-9ae8-9ba9551b268b")
 	)
 	(no_connect
-		(at 104.14 86.36)
-		(uuid "5cdce1df-13f3-418d-ab42-6c3fdbf48823")
-	)
-	(no_connect
 		(at 199.39 292.1)
 		(uuid "6632d860-63b2-411f-9400-53eda7d3244b")
 	)
@@ -8242,7 +8453,7 @@
 	)
 	(wire
 		(pts
-			(xy 83.82 93.98) (xy 73.66 93.98)
+			(xy 78.74 93.98) (xy 73.66 93.98)
 		)
 		(stroke
 			(width 0)
@@ -8762,6 +8973,16 @@
 	)
 	(wire
 		(pts
+			(xy 88.9 93.98) (xy 93.98 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "886f27d5-8b86-4a6f-99b8-f7f4668d0211")
+	)
+	(wire
+		(pts
 			(xy 168.91 259.08) (xy 189.23 259.08)
 		)
 		(stroke
@@ -8939,6 +9160,16 @@
 			(type default)
 		)
 		(uuid "a41b10d3-4aa9-4039-a9b3-7d4dd0561c3d")
+	)
+	(wire
+		(pts
+			(xy 93.98 86.36) (xy 104.14 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a57a7af3-8fc1-4a15-b345-15056f371b6f")
 	)
 	(wire
 		(pts
@@ -23551,6 +23782,111 @@
 		)
 	)
 	(symbol
+		(lib_id "symbols:LED")
+		(at 93.98 81.28 270)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6f20abc5-2065-44c8-8bc3-9af6b09d77f0")
+		(property "Reference" "D69"
+			(at 91.44 79.5654 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" ""
+			(at 96.52 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "footprints:LED-0603"
+			(at 93.98 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://optoelectronics.liteon.com/upload/download/DS22-2006-062/LTW-C191DS5.PDF"
+			(at 93.98 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "White LED"
+			(at 93.98 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Ideal part number" "LTW-C191DS5"
+			(at 91.44 82.1054 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Order link" "https://www.digikey.com/en/products/detail/lite-on-inc/LTW-C191DS5/3198814"
+			(at 93.98 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e327a53c-e470-44a5-993e-64457e85812b")
+		)
+		(pin "2"
+			(uuid "f6be6906-6cef-47b2-927b-ce50a83a3b86")
+		)
+		(instances
+			(project "keyboard"
+				(path "/3fef803a-b19b-478f-bb8a-b02ab99d827c"
+					(reference "D69")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "symbols:D")
 		(at 148.59 213.36 90)
 		(unit 1)
@@ -24332,7 +24668,7 @@
 	)
 	(symbol
 		(lib_id "symbols:R")
-		(at 88.9 93.98 90)
+		(at 83.82 93.98 90)
 		(mirror x)
 		(unit 1)
 		(body_style 1)
@@ -24344,7 +24680,7 @@
 		(fields_autoplaced yes)
 		(uuid "77b230cc-1b3d-4b52-84f1-1c30ac3e2e6a")
 		(property "Reference" "R9"
-			(at 88.9 87.63 90)
+			(at 83.82 87.63 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24354,7 +24690,7 @@
 			)
 		)
 		(property "Value" "100R"
-			(at 88.9 90.17 90)
+			(at 83.82 90.17 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24364,7 +24700,7 @@
 			)
 		)
 		(property "Footprint" "footprints:R-0402"
-			(at 88.9 93.98 0)
+			(at 83.82 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24375,7 +24711,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 93.98 0)
+			(at 83.82 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24386,7 +24722,7 @@
 			)
 		)
 		(property "Description" "Chip resistor"
-			(at 88.9 93.98 0)
+			(at 83.82 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24397,7 +24733,7 @@
 			)
 		)
 		(property "Ideal part number" "RC0402FR-07100RL"
-			(at 88.9 93.98 0)
+			(at 83.82 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24408,7 +24744,7 @@
 			)
 		)
 		(property "Order link" "https://www.digikey.com/en/products/detail/yageo/RC0402FR-07100RL/726527"
-			(at 88.9 93.98 0)
+			(at 83.82 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24428,6 +24764,83 @@
 			(project "keyboard"
 				(path "/3fef803a-b19b-478f-bb8a-b02ab99d827c"
 					(reference "R9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "symbols:V_{SYS}")
+		(at 93.98 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "77cd3623-540b-4012-8b9d-4808a48bbb96")
+		(property "Reference" "#PWR0107"
+			(at 93.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "V_{SYS}"
+			(at 93.98 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 93.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 93.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol"
+			(at 93.98 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1e94ca50-e2bd-4ce1-8220-49b6fed98352")
+		)
+		(instances
+			(project "keyboard"
+				(path "/3fef803a-b19b-478f-bb8a-b02ab99d827c"
+					(reference "#PWR0107")
 					(unit 1)
 				)
 			)

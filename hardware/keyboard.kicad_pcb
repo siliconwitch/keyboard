@@ -25638,6 +25638,201 @@
 			)
 		)
 	)
+	(footprint "footprints:LED-0603"
+		(layer "F.Cu")
+		(uuid "76470b13-7a70-44b6-ae93-9a86b03a28c5")
+		(at 349.25 101)
+		(property "Reference" "D69"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9fc0a09e-cbb4-4d1d-9169-d2b15b6b26c6")
+			(effects
+				(font
+					(size 0.2 0.2)
+					(thickness 0.03)
+				)
+			)
+		)
+		(property "Value" "~"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "510e1962-3987-4481-91b5-76851006d7a9")
+			(effects
+				(font
+					(size 0.2 0.2)
+					(thickness 0.03)
+				)
+			)
+		)
+		(property "Datasheet" "https://optoelectronics.liteon.com/upload/download/DS22-2006-062/LTW-C191DS5.PDF"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "51796bd0-25c3-4958-8dbf-958033cb427e")
+			(effects
+				(font
+					(size 0.2 0.2)
+					(thickness 0.03)
+				)
+			)
+		)
+		(property "Description" "White LED"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6e5a3c39-6f0e-4d7c-acce-c8b8cf21a998")
+			(effects
+				(font
+					(size 0.2 0.2)
+					(thickness 0.03)
+				)
+			)
+		)
+		(property "Ideal part number" "LTW-C191DS5"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "379c43e3-92ca-44e8-b0ff-09551c2c32d5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.1)
+				)
+			)
+		)
+		(property "Order link" "https://www.digikey.com/en/products/detail/lite-on-inc/LTW-C191DS5/3198814"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3ef12047-ef5f-4b2b-92c7-9b65e76a1f02")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.1)
+				)
+			)
+		)
+		(path "/6f20abc5-2065-44c8-8bc3-9af6b09d77f0")
+		(sheetname "/")
+		(sheetfile "keyboard.kicad_sch")
+		(units
+			(unit
+				(name "A")
+				(pins "1" "2")
+			)
+		)
+		(attr smd)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_rect
+			(start -1.25 -0.55)
+			(end 1.25 0.55)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "d684d94a-6cbb-4c62-a68d-615920e56ebd")
+		)
+		(fp_line
+			(start -0.15 -0.25)
+			(end -0.15 0.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "9460730e-e91f-4ec9-8f54-054a8d9982ee")
+		)
+		(fp_line
+			(start -0.15 0)
+			(end 0.2 -0.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "a923cdb0-3e67-45c9-8881-fa4dd3b4ff09")
+		)
+		(fp_line
+			(start 0.2 -0.25)
+			(end 0.2 0.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "32c0c2a4-effb-4a0b-b8cf-3de5dad938c5")
+		)
+		(fp_line
+			(start 0.2 0.25)
+			(end -0.15 0)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "cf3cae4f-fb8c-4fc3-9c91-40379dfcec67")
+		)
+		(fp_rect
+			(start -0.8 -0.4)
+			(end 0.8 0.4)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.Fab")
+			(uuid "65a4bce1-22b1-450d-b4c4-ee0ff989d01d")
+		)
+		(fp_text user "${REFERENCE}"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "96689012-04fe-4807-ad22-f588202a4196")
+			(effects
+				(font
+					(size 0.2 0.2)
+					(thickness 0.03)
+				)
+			)
+		)
+		(pad "1" smd roundrect
+			(at -0.75 0)
+			(size 0.8 0.8)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "Net-(D69-K)")
+			(pinfunction "K_1")
+			(pintype "passive")
+			(uuid "c97b8728-983d-4487-9494-e138e6f218db")
+		)
+		(pad "2" smd roundrect
+			(at 0.75 0)
+			(size 0.8 0.8)
+			(layers "F.Cu" "F.Mask" "F.Paste")
+			(roundrect_rratio 0.25)
+			(net "V_{SYS}")
+			(pinfunction "A_2")
+			(pintype "passive")
+			(uuid "a0787237-ee2a-4f85-bf4c-6e1b93b8d0a6")
+		)
+		(embedded_fonts no)
+		(model "${KIPRJMOD}/models/LED-0603.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+	)
 	(footprint "footprints:SOD-123"
 		(locked yes)
 		(layer "F.Cu")
@@ -44512,9 +44707,9 @@
 			(size 0.3 0.85)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.5)
-			(net "unconnected-(U1-LED1-Pad26)")
+			(net "Net-(D69-K)")
 			(pinfunction "LED1_26")
-			(pintype "open_collector+no_connect")
+			(pintype "open_collector")
 			(uuid "83a0ba75-6544-4063-b7ea-7e63c89a0a48")
 		)
 		(pad "27" smd roundrect
