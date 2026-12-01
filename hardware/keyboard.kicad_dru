@@ -3,3 +3,7 @@
 (rule "RF ground gap"
 	(constraint clearance (min 0.15mm))
 	(condition "A.NetClass == 'RF' && B.NetName == 'GND'"))
+
+(rule "Connector ground pads"
+	(constraint min_resolved_spokes 1)
+	(condition "A.memberOfFootprint('J1') || A.memberOfFootprint('J5')"))
