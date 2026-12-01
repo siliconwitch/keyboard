@@ -1,0 +1,70 @@
+# Render settings for render.py. Colours are sRGB hex. Paths are relative to this file.
+
+pcb = "../hardware/keyboard.kicad_pcb"
+output = "../docs/render.jpg"
+
+[render]
+width = 3840
+height = 2160
+samples = 128
+threads = 8
+exposure = 0.0
+# An AgX look, such as "None" or "AgX - Medium High Contrast".
+look = "AgX - Medium High Contrast"
+
+[camera]
+# The camera looks down at the keyboard centre from the front, like a seated typist.
+distance_mm = 590
+elevation_deg = 48
+lens_mm = 50
+
+[keycap]
+colour = "#151515"
+legend_colour = "#f4f4f2"
+roughness = 0.65
+# Reflection strength: 0.5 is glossy plastic, lower is more matte.
+specular = 0.35
+# Empty uses Blender's built-in font.
+legend_font = ""
+# Capital letter height relative to the text size on Dwgs.User.
+legend_scale = 1.0
+top_mm = 10.0
+thickness_mm = 3.0
+corner_radius_mm = 1.2
+top_corner_radius_mm = 0.8
+taper_mm = 0.4
+top_fillet_mm = 0.7
+
+# Per-key overrides, named by the key's lower legend or its switch reference.
+[keys]
+# "Esc" = { colour = "#d9480f" }
+# "SW33" = { colour = "#e8e6e1", legend_colour = "#151515" }
+
+[board]
+mask_colour = "#0b0b0c"
+mask_roughness = 0.6
+silk_colour = "#f2f2f0"
+gold_colour = "#e6bd6e"
+fr4_colour = "#8c8358"
+thickness_mm = 1.6
+switch_housing_colour = "#2b2b2e"
+switch_stem_colour = "#6e3b1f"
+
+[touchpad]
+housing_colour = "#151515"
+surface_colour = "#1d1e20"
+surface_roughness = 0.35
+top_mm = 10.0
+surface_width_mm = 65
+surface_depth_mm = 49
+
+[scene]
+desk_colour = "#a8a39a"
+desk_roughness = 0.8
+# A Blender studio light: city, courtyard, forest, interior, night, studio, sunrise or sunset.
+hdri = "interior"
+hdri_strength = 0.15
+key_light_w = 40
+# Seen from above, anticlockwise from the camera side: 90 is left.
+key_light_azimuth_deg = 70
+key_light_elevation_deg = 50
