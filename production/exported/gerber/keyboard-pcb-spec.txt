@@ -1,0 +1,31 @@
+--------------------------------------------------------------------------------------------
+                                     PCB specifications
+--------------------------------------------------------------------------------------------
+Total dimension:        357.5mm x 94.5mm
+Copper layers:          2
+Material:               FR4 TG150
+PCB thickness:          1.6mm
+Min track / spacing:    6mil / 4mil
+Min hole size:          0.3mm
+Surface finish:         ENIG
+Copper weight:          1oz
+Soldermask colour:      Matt black
+Silkscreen colour:      White
+Castellated holes:      Yes
+
+--------------------------------------------------------------------------------------------
+                                          Stackup
+--------------------------------------------------------------------------------------------
+Copper  Layer                                   Filename
+--------------------------------------------------------------------------------------------
+        Front paste                             keyboard-F_Paste.gbr
+        Front legend                            keyboard-F_Silkscreen.gbr
+        Front mask                              keyboard-F_Mask.gbr
+1       Front copper                            keyboard-F_Cu.gbr
+2       Back copper                             keyboard-B_Cu.gbr
+        Back mask                               keyboard-B_Mask.gbr
+        Back legend                             keyboard-B_Silkscreen.gbr
+--------------------------------------------------------------------------------------------
+        Plated and non-plated drill             keyboard.drl
+        Edge milling                            keyboard-Edge_Cuts.gbr
+--------------------------------------------------------------------------------------------
