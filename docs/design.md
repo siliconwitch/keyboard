@@ -11,7 +11,8 @@ Decisions not yet recorded in firmware code or KiCad files.
 - Key tops sit 10 mm above the top board, measured with the printed caps.
 - The battery sits under the touchpad in a 52 × 35 × 5 mm space, which needs the mouse bites filed flush. It is the largest pouch cell that fits. The force sensors, actuators and drivers sit beside it.
 - The battery area is a section held by mouse bites. It is broken out of the top board and kept in the bottom board, so the cell sits in a pocket 1.6 mm deep. The section holds only the RF calibration token (J6–J8, R10–R12) and carries no keyboard traces or copper. The joining holes and touchpad parts stay outside it.
-- The gap between the top board and the touchpad is at least 3.4 mm. This clears the cell and leaves at least 0.6 mm above the 2.8 mm LRAs. The touchpad height is not fixed and may rise to the key tops.
+- The LRAs are mounted to the underside of the touchpad. They hang above the haptic drivers and the parts around them, with a gap.
+- The touchpad height stays TBD until the parts arrive. It must clear the cell and leave a gap under the LRAs, and may rise to the key tops.
 
 ## Touchpad
 
