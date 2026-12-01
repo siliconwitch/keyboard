@@ -56525,8 +56525,8 @@
 		(uuid "6a7e728f-1149-4731-9619-7ec0b8cd6882")
 	)
 	(gr_rect
-		(start 383 121.45)
-		(end 389 133.45)
+		(start 383 121.5)
+		(end 389 133.5)
 		(stroke
 			(width 0.1)
 			(type solid)
