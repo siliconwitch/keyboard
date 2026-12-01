@@ -64,7 +64,7 @@
           "min_island_area": 10.0,
           "min_thickness": 0.15,
           "pad_connection": 1,
-          "remove_islands": 0,
+          "remove_islands": 1,
           "thermal_relief_gap": 0.15,
           "thermal_relief_spoke_width": 0.15
         }
@@ -284,6 +284,10 @@
       ],
       [
         "power_pin_not_driven|2844800|622300|a93c7192-8ebe-4a3a-a4ee-dc64e87804e1|00000000-0000-0000-0000-000000000000|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c|",
+        ""
+      ],
+      [
+        "power_pin_not_driven|3683000|1524000|c5969b38-bd0b-4c32-8ee3-f339e4e48956|00000000-0000-0000-0000-000000000000|/3fef803a-b19b-478f-bb8a-b02ab99d827c|/3fef803a-b19b-478f-bb8a-b02ab99d827c|",
         ""
       ],
       [
