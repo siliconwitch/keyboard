@@ -1,12 +1,10 @@
 # Builds the printable keycaps as a Bambu Studio project from a TOML config.
 # Usage: blender -b -P keycaps/keycaps.py -- keycaps/keycaps.toml
 # Needs OpenSCAD, fontconfig's fc-scan and Bambu Studio, and Bambu Studio must have been opened once.
-# Each cap prints face down with its legend inlaid in the top. Legend filaments print first on every layer.
 
 import json
 import math
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -14,95 +12,11 @@ import tempfile
 import tomllib
 import zipfile
 
-import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-
-def top_level_blocks(text, tag):
-    blocks = []
-    for match in re.finditer(r"\n\t\(" + tag + r"[ \n]", text):
-        start = end = match.start() + 2
-        depth = 0
-        while True:
-            char = text[end]
-            if char == '"':
-                end += 1
-                while text[end] != '"':
-                    end += 2 if text[end] == "\\" else 1
-            elif char == "(":
-                depth += 1
-            elif char == ")":
-                depth -= 1
-                if depth == 0:
-                    break
-            end += 1
-        blocks.append(text[start:end + 1])
-    return blocks
-
-
-def cap_mesh(name, width, depth, height, radius, top_radius, taper, fillet):
-    """A rounded block in mm with a filleted top edge and its base at z = 0. Same shape as render.py."""
-    profile = [(0.0, 0.0), (taper, height - fillet)]
-    for step in range(1, 7):
-        angle = math.radians(15 * step)
-        profile.append((taper + fillet * (1 - math.cos(angle)), height - fillet + fillet * math.sin(angle)))
-
-    mesh_builder = bmesh.new()
-    loops = []
-    for inset, z in profile:
-        half_width, half_depth = width / 2 - inset, depth / 2 - inset
-        corner = min(radius + (top_radius - radius) * inset / (taper + fillet), half_width, half_depth)
-        loop = []
-        for centre_x, centre_y, start_angle in ((half_width - corner, half_depth - corner, 0),
-                                                (corner - half_width, half_depth - corner, 90),
-                                                (corner - half_width, corner - half_depth, 180),
-                                                (half_width - corner, corner - half_depth, 270)):
-            for step in range(9):
-                angle = math.radians(start_angle + 90 * step / 8)
-                loop.append(mesh_builder.verts.new((centre_x + corner * math.cos(angle),
-                                                    centre_y + corner * math.sin(angle), z)))
-        loops.append(loop)
-
-    for lower, upper in zip(loops, loops[1:]):
-        count = len(lower)
-        for i in range(count):
-            mesh_builder.faces.new((lower[i], lower[(i + 1) % count], upper[(i + 1) % count], upper[i]))
-    mesh_builder.faces.new(loops[-1])
-    mesh_builder.faces.new(list(reversed(loops[0])))
-
-    mesh = bpy.data.meshes.new(name)
-    mesh_builder.to_mesh(mesh)
-    mesh_builder.free()
-    return mesh
-
-
-def mesh_object(name, mesh, location=(0, 0, 0), rotation=(0, 0, 0)):
-    obj = bpy.data.objects.new(name, mesh)
-    obj.location = location
-    obj.rotation_euler = rotation
-    bpy.context.scene.collection.objects.link(obj)
-    return obj
-
-
-def boolean(target, tool, operation):
-    modifier = target.modifiers.new(operation, "BOOLEAN")
-    modifier.operation = operation
-    modifier.solver = "MANIFOLD"
-    modifier.object = tool
-    mesh = bpy.data.meshes.new_from_object(target.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    target.modifiers.clear()
-    target.data = mesh
-
-    # Glyph outlines that touch at a point leave edges with four faces, which slicers reject as non-manifold.
-    mesh_builder = bmesh.new()
-    mesh_builder.from_mesh(mesh)
-    shared = [edge for edge in mesh_builder.edges if len(edge.link_faces) > 2]
-    if shared:
-        bmesh.ops.split_edges(mesh_builder, edges=shared, use_verts=True)
-        mesh_builder.to_mesh(mesh)
-    mesh_builder.free()
-    bpy.data.objects.remove(tool)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import keycap_geometry  # noqa: E402
 
 
 def triangles(obj, transform):
@@ -112,55 +26,7 @@ def triangles(obj, transform):
     return vertices, [tuple(triangle.vertices) for triangle in mesh.loop_triangles]
 
 
-def scad_string(text):
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
-def outlines_2d(font_path, shapes):
-    """OpenSCAD's polygons for 2D shapes, in mm with y up. OpenSCAD merges overlapping and self-crossing
-    glyph outlines, which Inter has, into simple polygons."""
-    with tempfile.TemporaryDirectory(prefix="keycaps-scad-") as directory:
-        scad_path = os.path.join(directory, "legend.scad")
-        svg_path = os.path.join(directory, "legend.svg")
-        with open(scad_path, "w") as scad:
-            scad.write(f"use <{font_path}>\n{shapes}\n")
-        subprocess.run(["openscad", "-q", "-o", svg_path, scad_path], check=True)
-        svg = open(svg_path).read()
-
-    polygons = []
-    for path in re.findall(r'<path d="([^"]*)"', svg):
-        for subpath in re.findall(r"M([^Mz]*)z", path):
-            points = [(float(x), -float(y)) for x, y in re.findall(r"(-?[\d.e+-]+),(-?[\d.e+-]+)", subpath)]
-            if len(points) > 2:
-                polygons.append(points)
-    return polygons
-
-
-def signed_area(polygon):
-    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(polygon, polygon[1:] + polygon[:1])) / 2
-
-
-def prism(polygon, bottom, top):
-    mesh_builder = bmesh.new()
-    lower = [mesh_builder.verts.new((x, y, bottom)) for x, y in polygon]
-    upper = [mesh_builder.verts.new((x, y, top)) for x, y in polygon]
-    if signed_area(polygon) < 0:
-        lower.reverse()
-        upper.reverse()
-    mesh_builder.faces.new(list(reversed(lower)))
-    mesh_builder.faces.new(upper)
-    count = len(lower)
-    for i in range(count):
-        mesh_builder.faces.new((lower[i], lower[(i + 1) % count], upper[(i + 1) % count], upper[i]))
-
-    mesh = bpy.data.meshes.new("prism")
-    mesh_builder.to_mesh(mesh)
-    mesh_builder.free()
-    return mesh_object("prism", mesh)
-
-
 def preset(index, kind, name):
-    """A Bambu Studio system preset with everything it inherits merged in."""
     if (kind, name) not in index:
         sys.exit(f'no {kind} preset named "{name}" in the Bambu Studio presets')
 
@@ -181,80 +47,11 @@ config_dir = os.path.dirname(config_path)
 keyboard_path = os.path.join(config_dir, config["keyboard"])
 with open(keyboard_path, "rb") as keyboard_file:
     keyboard = tomllib.load(keyboard_file)
-keyboard_dir = os.path.dirname(keyboard_path)
-keycap = keyboard["keycap"]
-overrides = keyboard.get("keys", {})
 printer = config["printer"]
-height = keycap["thickness_mm"]
-contact = 8.0 - (keycap["top_mm"] - height)  # Choc stem top is 8.0 mm above the board, from the PG1350 drawing.
+height = keyboard["keycap"]["thickness_mm"]
 work_dir = tempfile.mkdtemp(prefix="keycaps-")
 
-# Layout: keycap outlines and legends on Dwgs.User, switch positions from the footprints, as in render.py.
-
-pcb_text = open(os.path.join(keyboard_dir, keyboard["pcb"])).read()
-outlines = []
-for block in top_level_blocks(pcb_text, "gr_rect"):
-    if '(layer "Dwgs.User")' not in block:
-        continue
-
-    x1, y1 = map(float, re.search(r"\(start ([-\d.]+) ([-\d.]+)\)", block).groups())
-    x2, y2 = map(float, re.search(r"\(end ([-\d.]+) ([-\d.]+)\)", block).groups())
-    outlines.append((min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)))
-
-texts = []
-for block in top_level_blocks(pcb_text, "gr_text"):
-    if '(layer "Dwgs.User")' not in block:
-        continue
-
-    body = re.sub(r"\\(.)", r"\1", re.match(r'\(gr_text "((?:[^"\\]|\\.)*)"', block).group(1))
-    x, y = map(float, re.search(r"\(at ([-\d.]+) ([-\d.]+)", block).groups())
-    size = float(re.search(r"\(size ([-\d.]+) ", block).group(1))
-    texts.append((body, x, y, size))
-
-keys = []
-for block in top_level_blocks(pcb_text, "footprint"):
-    if '"footprints:PG1350"' not in block:
-        continue
-
-    reference = re.search(r'\(property "Reference" "([^"]+)"', block).group(1)
-    at = re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)( [-\d.]+)?\)", block)
-    x, y = float(at.group(1)), float(at.group(2))
-    if at.group(3) and float(at.group(3)) % 180:
-        sys.exit(f"{reference}: the stem legs need a switch rotated by 0 or 180 degrees")
-
-    caps = [o for o in outlines if o[0] < x < o[2] and o[1] < y < o[3] and o[3] - o[1] < 20]
-    if len(caps) != 1:
-        sys.exit(f"{reference}: expected one keycap outline, found {len(caps)}")
-
-    outline = caps[0]
-    legends = sorted((t for t in texts if outline[0] < t[1] < outline[2] and outline[1] < t[2] < outline[3]),
-                     key=lambda t: t[2])
-    name = legends[-1][0] if legends else reference
-    override = overrides.get(reference, overrides.get(name, {}))
-    keys.append({"reference": reference, "name": name, "switch": (x, y), "outline": outline, "legends": legends,
-                 "colour": override.get("colour", keycap["colour"]).upper(),
-                 "legend_colour": override.get("legend_colour", keycap["legend_colour"]).upper()})
-
-# Filaments: one per colour, legend colours first so they print first on every layer.
-
-colours = []
-for colour in [key["legend_colour"] for key in keys if key["legends"]] + [key["colour"] for key in keys]:
-    if colour not in colours:
-        colours.append(colour)
-
-# Legend font: legend_font, or Blender's built-in Inter as in render.py. OpenSCAD only loads a font file named
-# .ttf or .otf, but FreeType reads the real format.
-
-font_path = os.path.join(work_dir, "legend.ttf")
-shutil.copyfile(os.path.join(keyboard_dir, keycap["legend_font"]) if keycap["legend_font"] else
-                os.path.join(bpy.utils.system_resource("DATAFILES", path="fonts"), "Inter.woff2"), font_path)
-font_name = subprocess.run(["fc-scan", "--format", "%{family[0]}:style=Regular\n", font_path], check=True,
-                           capture_output=True, text=True).stdout.split("\n")[0]
-h_points = [point for polygon in outlines_2d(font_path, f"text(\"H\", size=10, font={scad_string(font_name)});")
-            for point in polygon]
-cap_height_per_size = (max(y for x, y in h_points) - min(y for x, y in h_points)) / 10
-
-# Presets: Bambu Studio's system presets, from the folder in the config or the copy in Bambu Studio's user folder.
+# Bambu Studio presets
 
 profiles_dir = printer["profiles"]
 if not profiles_dir and sys.platform == "darwin":
@@ -285,77 +82,32 @@ bed = [tuple(map(float, point.split("x"))) for point in machine["printable_area"
 bed_x, bed_y = min(x for x, y in bed), min(y for x, y in bed)
 bed_width, bed_depth = max(x for x, y in bed) - bed_x, max(y for x, y in bed) - bed_y
 
-# Keycaps, modelled in board coordinates (x right, y up, z up) with each cap's base at z = 0.
+# Keycaps
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+keys, _ = keycap_geometry.build(keyboard, os.path.dirname(keyboard_path))
+
+# Filaments, legend colours first so legends print first on every layer
+
+colours = []
+for colour in [key["legend_colour"] for key in keys if key["legends"]] + [key["colour"] for key in keys]:
+    colour = colour.upper()
+    if colour not in colours:
+        colours.append(colour)
+
+# Face down on the bed
+
 placed = []
 for key in keys:
     x1, y1, x2, y2 = key["outline"]
-    width, depth = x2 - x1, y2 - y1
     centre = Vector(((x1 + x2) / 2, -(y1 + y2) / 2, 0))
-    stem = Vector((key["switch"][0], -key["switch"][1], 0))
-    shape = (keycap["corner_radius_mm"], keycap["top_corner_radius_mm"], keycap["taper_mm"],
-             keycap["top_fillet_mm"])
+    to_print = Matrix.Translation((0, 0, height)) @ Matrix.Rotation(math.pi, 4, "X") @ Matrix.Translation(-centre)
+    placed.append({"key": key, "size": (x2 - x1, y2 - y1),
+                   "parts": [(role, colours.index(colour.upper()) + 1, *triangles(obj, to_print))
+                             for role, colour, obj in key["parts"]]})
 
-    # The skirt clears the 13.8 mm switch housing. The cavity roof rests on the stem top.
-    cap = mesh_object("cap", cap_mesh("cap", width, depth, height, *shape), centre)
-    inner_radius = max(keycap["corner_radius_mm"] - 1.0, 0.3)
-    cavity = mesh_object("cavity", cap_mesh("cavity", width - 2.0, depth - 2.0, contact + 1, inner_radius,
-                                            inner_radius, 0.0, 0.01), centre + Vector((0, 0, -1)))
-    boolean(cap, cavity, "DIFFERENCE")
-
-    # Legs for the stem's two 1.2 × 3.0 mm slots, 5.7 mm apart. Each is built tip up and turned over.
-    for side in (-1, 1):
-        leg = mesh_object("leg", cap_mesh("leg", 1.15, 2.95, 2.8 + 0.5, 0.1, 0.1, 0.0, 0.25),
-                          stem + Vector((side * 5.7 / 2, 0, contact + 0.5)), (math.pi, 0, 0))
-        boolean(cap, leg, "UNION")
-
-    # Legend: each outline becomes a prism 0.6 mm deep, three 0.2 mm layers. Holes are cut from the outline
-    # that holds them, then the outlines are joined and cut into the cap.
-    parts = [("cap", colours.index(key["colour"]) + 1, cap)]
-    if key["legends"]:
-        shapes = []
-        for body, x, y, text_size in key["legends"]:
-            cap_height = text_size * keycap["legend_scale"]
-            shapes.append(f"translate([{x}, {-y - cap_height / 2}]) text({scad_string(body)}, "
-                          f"size={cap_height / cap_height_per_size}, font={scad_string(font_name)}, "
-                          f"halign=\"center\", valign=\"baseline\");")
-        polygons = outlines_2d(font_path, "\n".join(shapes))
-        outer_sign = math.copysign(1, signed_area(max(polygons, key=lambda p: abs(signed_area(p)))))
-        outers = [p for p in polygons if signed_area(p) * outer_sign > 0]
-        holes = [p for p in polygons if signed_area(p) * outer_sign < 0]
-
-        solids = [prism(polygon, height - 0.6, height + 0.2) for polygon in outers]
-        for hole in holes:
-            px, py = hole[0]
-            owner = None
-            for i, outer in enumerate(outers):
-                crossings = sum(1 for (ax, ay), (bx, by) in zip(outer, outer[1:] + outer[:1])
-                                if (ay > py) != (by > py) and px < ax + (py - ay) * (bx - ax) / (by - ay))
-                if crossings % 2 and (owner is None or abs(signed_area(outer)) < abs(signed_area(outers[owner]))):
-                    owner = i
-            boolean(solids[owner], prism(hole, height - 0.7, height + 0.3), "DIFFERENCE")
-        legend = solids[0]
-        for solid in solids[1:]:
-            boolean(legend, solid, "UNION")
-
-        legend_copy = legend.copy()
-        legend_copy.data = legend.data.copy()
-        bpy.context.scene.collection.objects.link(legend_copy)
-        boolean(cap, legend_copy, "DIFFERENCE")
-        boolean(legend, mesh_object("cap copy", cap_mesh("cap copy", width, depth, height, *shape), centre),
-                "INTERSECT")
-        parts.append(("legend", colours.index(key["legend_colour"]) + 1, legend))
-
-    # Face down: turned over about the cap's x axis, so the top sits on the bed.
-    to_print = Matrix.Translation((0, 0, height)) @ Matrix.Rotation(math.pi, 4, "X") @ \
-        Matrix.Translation(-centre)
-    placed.append({"key": key, "size": (width, depth),
-                   "parts": [(name, filament_number, *triangles(obj, to_print))
-                             for name, filament_number, obj in parts]})
-
-# Plate layout: rows of caps, widest first, against the back of the bed. The prime tower goes in the front right
-# corner, where it has room to grow with each added filament and misses the front left excluded area on X1 beds.
+# Plate layout. The prime tower goes in the front right corner, where it has room to grow with each added
+# filament and misses the front left excluded area on X1 beds.
 
 gap = 4.0
 placed.sort(key=lambda p: (-p["size"][0], p["key"]["reference"]))
@@ -381,7 +133,7 @@ for r in rows:
         x += part["size"][0] + gap
     y -= row_depth + gap
 
-# Geometry 3MF: one mesh object per part, and one object per keycap that joins its parts.
+# Geometry 3MF
 
 objects, build, settings = [], [], []
 next_id = 1
@@ -437,11 +189,13 @@ with zipfile.ZipFile(geometry_path, "w", zipfile.ZIP_DEFLATED) as archive:
                      f'<metadata key="other_layers_print_sequence" value="2 2147483646 {sequence}"/>'
                      '<metadata key="other_layers_print_sequence_nums" value="1"/></plate></config>')
 
-# Project: Bambu Studio adds the printer, process and filament settings to the geometry.
+# Bambu Studio project
 
 preset_paths = []
 process.update(wipe_tower_x=[f"{bed_x + bed_width - 15 - float(process['prime_tower_width'])}"],
-               wipe_tower_y=[f"{bed_y + 15}"])
+               wipe_tower_y=[f"{bed_y + 15}"], sparse_infill_density="100%",
+               sparse_infill_pattern="zig-zag",
+               top_surface_pattern="hilbertcurve", bottom_surface_pattern="hilbertcurve")
 for name, settings in [("machine", machine), ("process", process)] + \
         [(f"filament {number}", dict(filament, filament_colour=[colour]))
          for number, colour in enumerate(colours, 1)]:

@@ -42,7 +42,7 @@ The letter keys use the same 19.0 mm key pitch and 18.5 mm row pitch as the Magi
 | `firmware`   | Firmware for the nRF54LM20A controller          |
 | `production` | Gerbers and bill of materials for manufacturing |
 | `render`     | Blender script and config for the render above  |
-| `keycaps`    | Blender script and config for printable keycaps |
+| `keycaps`    | Keycap geometry, font, print script and config  |
 
 ## Printing the keycaps
 
@@ -52,7 +52,7 @@ The letter keys use the same 19.0 mm key pitch and 18.5 mm row pitch as the Magi
 blender -b -P keycaps/keycaps.py -- keycaps/keycaps.toml
 ```
 
-It writes `keycaps/keycaps.3mf`. Set the printer, process and filament presets in `keycaps/keycaps.toml`. Set the cap and legend colours in `render/keyboard.toml`, where `[keys]` can give single keys their own colours. Each colour becomes one filament, and legend colours print first on every layer.
+It writes `keycaps/keycaps.3mf`. Set the printer, process and filament presets in `keycaps/keycaps.toml`. Set the cap shape, colours, legend font and legend sizes in `render/keyboard.toml`, where `[keys]` can give single keys their own colours. The PCB sets only where each cap and legend sits. Each colour becomes one filament, and legend colours print first on every layer.
 
 ## Status
 

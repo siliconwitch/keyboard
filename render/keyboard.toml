@@ -1,4 +1,4 @@
-# Render settings for render.py. Colours are sRGB hex. Paths are relative to this file.
+# Keyboard look for render/render.py and keycaps/keycaps.py. Colours are sRGB hex. Paths are relative to this file.
 
 pcb = "../hardware/keyboard.kicad_pcb"
 output = "../docs/render.jpg"
@@ -24,10 +24,12 @@ legend_colour = "#f4f4f2"
 roughness = 0.65
 # Reflection strength: 0.5 is glossy plastic, lower is more matte.
 specular = 0.35
-# Empty uses Blender's built-in font.
-legend_font = ""
-# Capital letter height relative to the text size on Dwgs.User.
-legend_scale = 1.0
+legend_font = "../keycaps/Inter-Regular.ttf"
+# Capital letter heights of single-character legends and of longer legends such as "Shift".
+character_height_mm = 3.5
+word_height_mm = 2.5
+# Every legend outline is thinned or thickened to this stroke width. 0.42 is the A1's line width.
+legend_stroke_mm = 0.42
 top_mm = 10.0
 thickness_mm = 3.0
 corner_radius_mm = 1.2
