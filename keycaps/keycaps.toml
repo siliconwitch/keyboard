@@ -1,0 +1,15 @@
+# Print settings for keycaps.py. Paths are relative to this file.
+# Cap shape, legend font and colours come from the render config, so the render and the printed caps match.
+
+keyboard = "../render/keyboard.toml"
+output = "keycaps.3mf"
+
+[printer]
+# Preset names exactly as Bambu Studio lists them. Every colour uses the same filament preset.
+machine = "Bambu Lab A1 0.4 nozzle"
+process = "0.20mm Standard @BBL A1"
+filament = "Bambu PLA Basic @BBL A1"
+# Bambu Studio's command line, such as "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio" on macOS.
+command = "bambu-studio"
+# Folder of Bambu Studio's system presets. Empty uses the copy Bambu Studio keeps in its user config folder.
+profiles = ""

@@ -42,6 +42,17 @@ The letter keys use the same 19.0 mm key pitch and 18.5 mm row pitch as the Magi
 | `firmware`   | Firmware for the nRF54LM20A controller          |
 | `production` | Gerbers and bill of materials for manufacturing |
 | `render`     | Blender script and config for the render above  |
+| `keycaps`    | Blender script and config for printable keycaps |
+
+## Printing the keycaps
+
+`keycaps/keycaps.py` turns the keycap outlines and legends on the PCB into a Bambu Studio project, with every cap face down on one plate. It needs Blender, OpenSCAD, fontconfig and Bambu Studio, and Bambu Studio must have been opened once. Run it from the repository root:
+
+```sh
+blender -b -P keycaps/keycaps.py -- keycaps/keycaps.toml
+```
+
+It writes `keycaps/keycaps.3mf`. Set the printer, process and filament presets in `keycaps/keycaps.toml`. Set the cap and legend colours in `render/keyboard.toml`, where `[keys]` can give single keys their own colours. Each colour becomes one filament, and legend colours print first on every layer.
 
 ## Status
 
