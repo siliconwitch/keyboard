@@ -81,6 +81,7 @@
 		(size 1.2 1.2)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
+		(solder_mask_margin -0.05)
 		(uuid "8075f6e4-24db-4d8f-aebd-030201890133")
 	)
 	(pad "" np_thru_hole circle
