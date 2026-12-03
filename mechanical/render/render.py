@@ -11,6 +11,7 @@ import sys
 import tempfile
 import tomllib
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -53,7 +54,10 @@ board = config["board"]
 keycap = config["keycap"]
 touchpad = config["touchpad"]
 scene_config = config["scene"]
-board_thickness = float(re.search(r"\(general\s+\(thickness ([\d.]+)\)", open(pcb_path).read()).group(1)) * MM
+pcb_text = open(pcb_path).read()
+board_thickness = float(re.search(r"\(general\s+\(thickness ([\d.]+)\)", pcb_text).group(1)) * MM
+mask_thickness = {side: float(re.search(rf'\(layer "{side}\.Mask"(?:[^()]|\([^()]*\))*?\(thickness ([\d.]+)\)',
+                                        pcb_text).group(1)) * MM for side in ("F", "B")}
 board_top = board_thickness
 board_bottom = -board_thickness
 
@@ -81,7 +85,8 @@ for key in keys:
 glb_path = os.path.join(tempfile.mkdtemp(prefix="keyboard-render-"), "board.glb")
 subprocess.run(["kicad-cli", "pcb", "export", "glb", "-f", "-o", glb_path,
                 "--include-tracks", "--include-pads", "--include-zones",
-                "--include-silkscreen", "--include-soldermask", "--user-origin", "0x0mm", pcb_path],
+                "--include-silkscreen", "--include-soldermask", "--no-extra-pad-thickness", "--user-origin", "0x0mm",
+                pcb_path],
                check=True, stdout=subprocess.DEVNULL)
 bpy.ops.import_scene.gltf(filepath=glb_path)
 os.remove(glb_path)
@@ -91,6 +96,8 @@ silkscreen = material("Silkscreen", board["silk_colour"], 0.7)
 gold = material("ENIG", board["gold_colour"], 0.22, metallic=1.0)
 fr4 = material("FR4", board["fr4_colour"], 0.6)
 layers = []
+mask_faces = []
+coppers = []
 for obj in bpy.data.objects:
     if obj.type != "MESH" or obj.parent is None or obj.parent.parent is not None:
         continue
@@ -100,13 +107,76 @@ for obj in bpy.data.objects:
     obj.data.materials.clear()
     if top - bottom < 0.001 and top > 1.57:
         obj.data.materials.append(silkscreen)
+        layers.append(obj)
     elif top - bottom < 0.001:
-        obj.data.materials.append(mask)
+        mask_faces.append(obj)
     elif bottom > -0.01:
         obj.data.materials.append(fr4)
+        fr4_bottom, fr4_top = bottom * MM, top * MM
+        layers.append(obj)
     else:
         obj.data.materials.append(gold)
-    layers.append(obj)
+        coppers.append(obj)
+        layers.append(obj)
+
+# Solder mask: KiCad's flat mask faces become a layer of the stackup thickness on the FR4, raised over the copper it
+# covers.
+
+for copper in coppers:
+    builder = bmesh.new()
+    builder.from_mesh(copper.data)
+    bmesh.ops.remove_doubles(builder, verts=builder.verts, dist=1e-9)
+    builder.to_mesh(copper.data)
+    builder.free()
+
+for mask_face in mask_faces:
+    face_z = (mask_face.matrix_world @ mask_face.data.vertices[0].co).z
+    top_side = face_z > fr4_top
+    surface = fr4_top if top_side else fr4_bottom
+    outward = 1 if top_side else -1
+    thickness = mask_thickness["F" if top_side else "B"]
+
+    builder = bmesh.new()
+    builder.from_mesh(mask_face.data)
+    builder.transform(mask_face.matrix_world)
+    bmesh.ops.remove_doubles(builder, verts=builder.verts, dist=1e-9)
+    for vertex in builder.verts:
+        vertex.co.z = surface
+    extruded = bmesh.ops.extrude_face_region(builder, geom=builder.faces[:])
+    outer = [element for element in extruded["geom"] if isinstance(element, bmesh.types.BMVert)]
+    bmesh.ops.recalc_face_normals(builder, faces=builder.faces[:])
+
+    for vertex in outer:
+        vertex.co.z = face_z
+    region = bpy.data.objects.new("Mask region", bpy.data.meshes.new("Mask region"))
+    builder.to_mesh(region.data)
+    scene.collection.objects.link(region)
+
+    for vertex in outer:
+        vertex.co.z = surface + outward * thickness
+    layer = bpy.data.objects.new("Solder mask", bpy.data.meshes.new("Solder mask"))
+    builder.to_mesh(layer.data)
+    builder.free()
+    layer.data.materials.append(mask)
+    scene.collection.objects.link(layer)
+    layers.append(layer)
+
+    for copper in coppers:
+        intersect = copper.modifiers.new("Mask region", "BOOLEAN")
+        intersect.operation = "INTERSECT"
+        intersect.solver = "MANIFOLD"
+        intersect.object = region
+        covered = bpy.data.objects.new("Solder mask over copper", bpy.data.meshes.new_from_object(
+            copper.evaluated_get(bpy.context.evaluated_depsgraph_get())))
+        copper.modifiers.remove(intersect)
+        covered.matrix_world = Matrix.Translation((0, 0, outward * thickness)) @ copper.matrix_world
+        covered.data.materials.clear()
+        covered.data.materials.append(mask)
+        scene.collection.objects.link(covered)
+        layers.append(covered)
+
+    bpy.data.objects.remove(region)
+    bpy.data.objects.remove(mask_face)
 
 switch_housing = material("Switch housing", board["switch_housing_colour"], 0.45)
 switch_stem = material("Switch stem", board["switch_stem_colour"], 0.4)
@@ -147,8 +217,9 @@ surface.data.materials.append(material("Touchpad surface", touchpad["surface_col
                                        touchpad["surface_roughness"], coat=0.3))
 scene.collection.objects.link(surface)
 
+board_meshes = {layer.data for layer in layers}
 for obj in bpy.data.objects:
-    if obj.type == "MESH":
+    if obj.type == "MESH" and obj.data not in board_meshes:
         obj.data.shade_smooth()
         obj.data.set_sharp_from_angle(angle=math.radians(35))
 
