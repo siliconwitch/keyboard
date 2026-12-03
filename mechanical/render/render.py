@@ -1,10 +1,11 @@
 # Renders the keyboard with its keycaps from a TOML config.
-# Usage: blender -b -P render/render.py -- render/keyboard.toml [--preview]
+# Usage: blender -b -P mechanical/render/render.py -- mechanical/keyboard.toml [--preview]
 # --preview renders a quarter-size image into a temporary directory and prints its path.
 # Needs KiCad's kicad-cli, OpenSCAD and fontconfig's fc-scan.
 
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -52,8 +53,9 @@ board = config["board"]
 keycap = config["keycap"]
 touchpad = config["touchpad"]
 scene_config = config["scene"]
-board_top = board["thickness_mm"] * MM
-board_bottom = -board["thickness_mm"] * MM
+board_thickness = float(re.search(r"\(general\s+\(thickness ([\d.]+)\)", open(pcb_path).read()).group(1)) * MM
+board_top = board_thickness
+board_bottom = -board_thickness
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -61,7 +63,7 @@ scene = bpy.context.scene
 # Keycaps: the printed geometry, raised onto the switches
 
 keys, touchpad_outline = keycap_geometry.build(config, config_dir)
-cap_base = Matrix.Translation((0, 0, board_top + (keycap["top_mm"] - keycap["thickness_mm"]) * MM)) @ \
+cap_base = Matrix.Translation((0, 0, board_top + (keycap_geometry.CAP_TOP_MM - keycap_geometry.CAP_HEIGHT_MM) * MM)) @ \
     Matrix.Scale(MM, 4)
 materials = {}
 for key in keys:
@@ -123,24 +125,24 @@ for obj in layers:
     copy = obj.copy()
     copy.parent = None
     copy.matrix_world = obj.matrix_world.copy()
-    copy.location.z -= board["thickness_mm"] * MM
+    copy.location.z -= board_thickness
     scene.collection.objects.link(copy)
 
 # Touchpad
 
 x1, y1, x2, y2 = touchpad_outline
-housing_mesh = keycap_geometry.cap_mesh("Touchpad housing", x2 - x1, y2 - y1, touchpad["top_mm"], 2.0, 2.0, 0.0, 0.8)
+touchpad_top = 10.0
+housing_mesh = keycap_geometry.cap_mesh("Touchpad housing", x2 - x1, y2 - y1, touchpad_top, 2.0, 2.0, 0.8)
 housing_mesh.transform(Matrix.Scale(MM, 4))
 housing = bpy.data.objects.new("Touchpad housing", housing_mesh)
 housing.location = ((x1 + x2) / 2 * MM, -(y1 + y2) / 2 * MM, board_top)
 housing.data.materials.append(material("Touchpad housing", touchpad["housing_colour"], keycap["roughness"]))
 scene.collection.objects.link(housing)
 
-surface_mesh = keycap_geometry.cap_mesh("Touchpad surface", touchpad["surface_width_mm"],
-                                        touchpad["surface_depth_mm"], 0.3, 1.5, 1.5, 0.0, 0.15)
+surface_mesh = keycap_geometry.cap_mesh("Touchpad surface", 65, 49, 0.3, 1.5, 1.5, 0.15)
 surface_mesh.transform(Matrix.Scale(MM, 4))
 surface = bpy.data.objects.new("Touchpad surface", surface_mesh)
-surface.location = ((x1 + x2) / 2 * MM, -(y1 + y2) / 2 * MM, board_top + (touchpad["top_mm"] - 0.25) * MM)
+surface.location = ((x1 + x2) / 2 * MM, -(y1 + y2) / 2 * MM, board_top + (touchpad_top - 0.25) * MM)
 surface.data.materials.append(material("Touchpad surface", touchpad["surface_colour"],
                                        touchpad["surface_roughness"], coat=0.3))
 scene.collection.objects.link(surface)
@@ -182,7 +184,7 @@ light.rotation_euler = (centre - light.location).to_track_quat("-Z", "Y").to_eul
 scene.collection.objects.link(light)
 
 camera_config = config["camera"]
-target = centre + Vector((0, 0, keycap["top_mm"] * MM / 2))
+target = centre + Vector((0, 0, keycap_geometry.CAP_TOP_MM * MM / 2))
 elevation = math.radians(camera_config["elevation_deg"])
 camera = bpy.data.objects.new("Camera", bpy.data.cameras.new("Camera"))
 camera.data.lens = camera_config["lens_mm"]
@@ -208,7 +210,7 @@ scene.view_settings.exposure = render["exposure"]
 scene.view_settings.look = render["look"]
 scene.render.image_settings.file_format = "JPEG"
 scene.render.image_settings.quality = 95
-output_path = os.path.join(config_dir, config["output"])
+output_path = os.path.join(config_dir, render["output"])
 if preview:
     output_path = os.path.join(tempfile.mkdtemp(prefix="keyboard-preview-"), os.path.basename(output_path))
 scene.render.filepath = output_path

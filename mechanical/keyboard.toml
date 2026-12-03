@@ -1,9 +1,10 @@
-# Keyboard look for render/render.py and keycaps/keycaps.py. Colours are sRGB hex. Paths are relative to this file.
+# Render and keycap print settings for render/render.py and keycaps/keycaps.py. Colours are sRGB hex. Paths are
+# relative to this file.
 
 pcb = "../hardware/keyboard.kicad_pcb"
-output = "../docs/render.jpg"
 
 [render]
+output = "../docs/render.jpg"
 width = 3840
 height = 2160
 samples = 128
@@ -24,7 +25,7 @@ legend_colour = "#f4f4f2"
 roughness = 0.65
 # Reflection strength: 0.5 is glossy plastic, lower is more matte.
 specular = 0.35
-legend_font = "../keycaps/Inter-Regular.ttf"
+legend_font = "keycaps/Inter-Regular.ttf"
 # Capital letter heights of single-character legends, of the upper character on keys with two, and of longer
 # legends such as "Shift".
 character_height_mm = 4.0
@@ -32,14 +33,11 @@ shifted_height_mm = 3.5
 word_height_mm = 2.86
 # Every legend outline is thinned or thickened to this stroke width. 0.42 is the A1's line width.
 legend_stroke_mm = 0.42
-top_mm = 10.0
-thickness_mm = 3.0
-corner_radius_mm = 1.2
-top_corner_radius_mm = 0.8
-taper_mm = 0.4
-top_fillet_mm = 0.7
+# Widens the 1.3 x 3.0 mm stem legs to make up for the printer printing them undersize. Set it to the nominal
+# 1.3 mm width minus the width of a printed leg.
+stem_correction_mm = 0.12
 
-# Per-key overrides, named by the key's lower legend or its switch reference.
+# Per-key colours, named by the key's lower legend or its switch reference.
 [keys]
 # "Esc" = { colour = "#d9480f" }
 # "SW33" = { colour = "#e8e6e1", legend_colour = "#151515" }
@@ -50,7 +48,6 @@ mask_roughness = 0.6
 silk_colour = "#f2f2f0"
 gold_colour = "#e6bd6e"
 fr4_colour = "#8c8358"
-thickness_mm = 1.6
 switch_housing_colour = "#2b2b2e"
 switch_stem_colour = "#6e3b1f"
 
@@ -58,9 +55,6 @@ switch_stem_colour = "#6e3b1f"
 housing_colour = "#151515"
 surface_colour = "#1d1e20"
 surface_roughness = 0.35
-top_mm = 10.0
-surface_width_mm = 65
-surface_depth_mm = 49
 
 [scene]
 desk_colour = "#a8a39a"
@@ -72,3 +66,14 @@ key_light_w = 40
 # Seen from above, anticlockwise from the camera side: 90 is left.
 key_light_azimuth_deg = 70
 key_light_elevation_deg = 50
+
+[printer]
+output = "keycaps/keycaps.3mf"
+# Preset names exactly as Bambu Studio lists them. Every colour uses the same filament preset.
+machine = "Bambu Lab A1 0.4 nozzle"
+process = "0.20mm Standard @BBL A1"
+filament = "Bambu PLA Basic @BBL A1"
+# Bambu Studio's command line, such as "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio" on macOS.
+command = "bambu-studio"
+# Folder of Bambu Studio's system presets. Empty uses the copy Bambu Studio keeps in its user config folder.
+profiles = ""

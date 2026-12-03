@@ -1,6 +1,6 @@
 # Keycap geometry shared by render/render.py and keycaps/keycaps.py, so the render shows the printed caps.
-# Layout comes from the PCB's Dwgs.User layer and footprints. Shape, legend style and colours come from the
-# keyboard config. Needs OpenSCAD and fontconfig's fc-scan.
+# Layout comes from the PCB's Dwgs.User layer and footprints. Legend style, stem correction and colours come from
+# the keyboard config. Needs OpenSCAD and fontconfig's fc-scan.
 
 import math
 import os
@@ -12,6 +12,9 @@ import tempfile
 import bmesh
 import bpy
 from mathutils import Vector
+
+CAP_TOP_MM = 10.0  # above the board
+CAP_HEIGHT_MM = 4.8
 
 
 def top_level_blocks(text, tag):
@@ -36,18 +39,20 @@ def top_level_blocks(text, tag):
     return blocks
 
 
-def cap_mesh(name, width, depth, height, radius, top_radius, taper, fillet):
+def cap_mesh(name, width, depth, height, radius, top_radius, fillet):
     """A rounded block in mm with a filleted top edge and its base at z = 0."""
-    profile = [(0.0, 0.0), (taper, height - fillet)]
-    for step in range(1, 7):
-        angle = math.radians(15 * step)
-        profile.append((taper + fillet * (1 - math.cos(angle)), height - fillet + fillet * math.sin(angle)))
+    profile = [(0.0, 0.0), (0.0, height - fillet)]
+    if fillet:
+        for step in range(1, 7):
+            angle = math.radians(15 * step)
+            profile.append((fillet * (1 - math.cos(angle)), height - fillet + fillet * math.sin(angle)))
 
     mesh_builder = bmesh.new()
     loops = []
     for inset, z in profile:
         half_width, half_depth = width / 2 - inset, depth / 2 - inset
-        corner = min(radius + (top_radius - radius) * inset / (taper + fillet), half_width, half_depth)
+        corner = radius + (top_radius - radius) * inset / fillet if inset else radius
+        corner = min(corner, half_width, half_depth)
         loop = []
         for centre_x, centre_y, start_angle in ((half_width - corner, half_depth - corner, 0),
                                                 (corner - half_width, half_depth - corner, 90),
@@ -152,10 +157,9 @@ def build(config, config_dir):
     base at z = 0. Outlines are (x1, y1, x2, y2) in PCB coordinates."""
     keycap = config["keycap"]
     overrides = config.get("keys", {})
-    height = keycap["thickness_mm"]
+    height = CAP_HEIGHT_MM
     stroke = keycap["legend_stroke_mm"]
-    contact = 8.0 - (keycap["top_mm"] - height)  # Choc stem top is 8.0 mm above the board, from the PG1350 drawing.
-    shape = (keycap["corner_radius_mm"], keycap["top_corner_radius_mm"], keycap["taper_mm"], keycap["top_fillet_mm"])
+    contact = 8.0 - (CAP_TOP_MM - height)  # Choc stem top is 8.0 mm above the board, from the PG1350 drawing.
 
     # Layout
 
@@ -224,18 +228,20 @@ def build(config, config_dir):
         width, depth = x2 - x1, y2 - y1
         centre = Vector(((x1 + x2) / 2, -(y1 + y2) / 2, 0))
         stem = Vector((key["switch"][0], -key["switch"][1], 0))
+        fillet = 0.0 if key["name"] in ("F", "J") else 0.7
 
         # The skirt clears the 13.8 mm switch housing. The cavity roof rests on the stem top.
-        cap = mesh_object(f"Keycap {key['reference']}", cap_mesh("cap", width, depth, height, *shape), centre)
-        inner_radius = max(keycap["corner_radius_mm"] - 1.0, 0.3)
-        cavity = mesh_object("cavity", cap_mesh("cavity", width - 2.0, depth - 2.0, contact + 1, inner_radius,
-                                                inner_radius, 0.0, 0.01), centre + Vector((0, 0, -1)))
+        cap = mesh_object(f"Keycap {key['reference']}", cap_mesh("cap", width, depth, height, 1.2, 0.8, fillet), centre)
+        cavity = mesh_object("cavity", cap_mesh("cavity", width - 2.0, depth - 2.0, contact + 1, 0.3, 0.3, 0.0),
+                             centre + Vector((0, 0, -1)))
         boolean(cap, cavity, "DIFFERENCE")
 
-        # I-shaped legs like moulded Choc caps, for the stem's 1.2 × 3.0 mm slots 5.7 mm apart.
+        # I-shaped 1.3 × 3.0 mm legs like moulded Choc caps, for the stem's slots 5.7 mm apart. The correction
+        # grows the whole outline.
         for side in (-1, 1):
-            for leg_width, leg_length, offset in ((0.8, 3.05, 0.0), (1.42, 0.6, -1.225), (1.42, 0.6, 1.225)):
-                leg = mesh_object("leg", cap_mesh("leg", leg_width, leg_length, 2.8 + 0.5, 0.1, 0.1, 0.0, 0.25),
+            for leg_width, leg_length, offset in ((0.8, 3.0, 0.0), (1.3, 0.6, -1.2), (1.3, 0.6, 1.2)):
+                leg = mesh_object("leg", cap_mesh("leg", leg_width + keycap["stem_correction_mm"],
+                                                  leg_length + keycap["stem_correction_mm"], 2.8 + 0.5, 0.1, 0.1, 0.25),
                                   stem + Vector((side * 5.7 / 2, offset, contact + 0.5)), (math.pi, 0, 0))
                 boolean(cap, leg, "UNION")
 
@@ -282,7 +288,7 @@ def build(config, config_dir):
         legend_copy.data = legend.data.copy()
         bpy.context.scene.collection.objects.link(legend_copy)
         boolean(cap, legend_copy, "DIFFERENCE")
-        boolean(legend, mesh_object("cap copy", cap_mesh("cap copy", width, depth, height, *shape), centre),
+        boolean(legend, mesh_object("cap copy", cap_mesh("cap copy", width, depth, height, 1.2, 0.8, fillet), centre),
                 "INTERSECT")
         key["parts"].append(("legend", key["legend_colour"], legend))
 

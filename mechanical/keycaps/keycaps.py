@@ -1,5 +1,5 @@
 # Builds the printable keycaps as a Bambu Studio project from a TOML config.
-# Usage: blender -b -P keycaps/keycaps.py -- keycaps/keycaps.toml
+# Usage: blender -b -P mechanical/keycaps/keycaps.py -- mechanical/keyboard.toml
 # Needs OpenSCAD, fontconfig's fc-scan and Bambu Studio, and Bambu Studio must have been opened once.
 
 import json
@@ -27,13 +27,16 @@ def triangles(obj, transform):
 
 
 def preset(index, kind, name):
-    if (kind, name) not in index:
+    if index.get(name, {}).get("type") != kind:
         sys.exit(f'no {kind} preset named "{name}" in the Bambu Studio presets')
 
-    settings = index[kind, name]
+    settings = index[name]
     merged = preset(index, kind, settings["inherits"]) if settings.get("inherits") else {}
+    for include in settings.get("include", []):
+        merged.update(index[include])
     merged.update(settings)
     merged.pop("inherits", None)
+    merged.pop("include", None)
     return merged
 
 
@@ -44,11 +47,7 @@ config_path = os.path.abspath(arguments[0])
 with open(config_path, "rb") as config_file:
     config = tomllib.load(config_file)
 config_dir = os.path.dirname(config_path)
-keyboard_path = os.path.join(config_dir, config["keyboard"])
-with open(keyboard_path, "rb") as keyboard_file:
-    keyboard = tomllib.load(keyboard_file)
 printer = config["printer"]
-height = keyboard["keycap"]["thickness_mm"]
 work_dir = tempfile.mkdtemp(prefix="keycaps-")
 
 # Bambu Studio presets
@@ -72,8 +71,8 @@ for directory, _, files in os.walk(profiles_dir):
 
         with open(os.path.join(directory, file_name)) as preset_file:
             settings = json.load(preset_file)
-        if settings.get("type") in ("machine", "process", "filament") and "name" in settings:
-            preset_index[settings["type"], settings["name"]] = settings
+        if "name" in settings:
+            preset_index[settings["name"]] = settings
 
 machine = preset(preset_index, "machine", printer["machine"])
 process = preset(preset_index, "process", printer["process"])
@@ -85,7 +84,7 @@ bed_width, bed_depth = max(x for x, y in bed) - bed_x, max(y for x, y in bed) - 
 # Keycaps
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-keys, _ = keycap_geometry.build(keyboard, os.path.dirname(keyboard_path))
+keys, _ = keycap_geometry.build(config, config_dir)
 
 # Filaments, legend colours first so legends print first on every layer
 
@@ -101,7 +100,8 @@ placed = []
 for key in keys:
     x1, y1, x2, y2 = key["outline"]
     centre = Vector(((x1 + x2) / 2, -(y1 + y2) / 2, 0))
-    to_print = Matrix.Translation((0, 0, height)) @ Matrix.Rotation(math.pi, 4, "X") @ Matrix.Translation(-centre)
+    to_print = Matrix.Translation((0, 0, keycap_geometry.CAP_HEIGHT_MM)) @ Matrix.Rotation(math.pi, 4, "X") @ \
+        Matrix.Translation(-centre)
     placed.append({"key": key, "size": (x2 - x1, y2 - y1),
                    "parts": [(role, colours.index(colour.upper()) + 1, *triangles(obj, to_print))
                              for role, colour, obj in key["parts"]]})
@@ -193,9 +193,7 @@ with zipfile.ZipFile(geometry_path, "w", zipfile.ZIP_DEFLATED) as archive:
 
 preset_paths = []
 process.update(wipe_tower_x=[f"{bed_x + bed_width - 15 - float(process['prime_tower_width'])}"],
-               wipe_tower_y=[f"{bed_y + 15}"], sparse_infill_density="100%",
-               sparse_infill_pattern="zig-zag",
-               top_surface_pattern="hilbertcurve", bottom_surface_pattern="hilbertcurve")
+               wipe_tower_y=[f"{bed_y + 15}"])
 for name, settings in [("machine", machine), ("process", process)] + \
         [(f"filament {number}", dict(filament, filament_colour=[colour]))
          for number, colour in enumerate(colours, 1)]:
@@ -203,7 +201,7 @@ for name, settings in [("machine", machine), ("process", process)] + \
     with open(preset_paths[-1], "w") as preset_file:
         json.dump(settings, preset_file)
 
-output_path = os.path.join(config_dir, config["output"])
+output_path = os.path.join(config_dir, printer["output"])
 export = subprocess.run([printer["command"], "--load-settings", ";".join(preset_paths[:2]),
                          "--load-filaments", ";".join(preset_paths[2:]), "--arrange", "0", "--outputdir", work_dir,
                          "--export-3mf", "project.3mf", geometry_path], capture_output=True, text=True)

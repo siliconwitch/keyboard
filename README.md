@@ -41,18 +41,26 @@ The letter keys use the same 19.0 mm key pitch and 18.5 mm row pitch as the Magi
 | `hardware`   | KiCad project                                   |
 | `firmware`   | Firmware for the nRF54LM20A controller          |
 | `production` | Gerbers and bill of materials for manufacturing |
-| `render`     | Blender script and config for the render above  |
-| `keycaps`    | Keycap geometry, font, print script and config  |
+| `mechanical` | Render and keycap print scripts and config      |
 
 ## Printing the keycaps
 
-`keycaps/keycaps.py` turns the keycap outlines and legends on the PCB into a Bambu Studio project, with every cap face down on one plate. It needs Blender, OpenSCAD, fontconfig and Bambu Studio, and Bambu Studio must have been opened once. Run it from the repository root:
+`mechanical/keycaps/keycaps.py` turns the keycap outlines and legends on the PCB into a Bambu Studio project, with every cap face down on one plate. It needs Blender, OpenSCAD, fontconfig and Bambu Studio, and Bambu Studio must have been opened once. Run it from the repository root:
 
 ```sh
-blender -b -P keycaps/keycaps.py -- keycaps/keycaps.toml
+blender -b -P mechanical/keycaps/keycaps.py -- mechanical/keyboard.toml
 ```
 
-It writes `keycaps/keycaps.3mf`. Set the printer, process and filament presets in `keycaps/keycaps.toml`. Set the cap shape, colours, legend font and legend sizes in `render/keyboard.toml`, where `[keys]` can give single keys their own colours. The PCB sets only where each cap and legend sits. Each colour becomes one filament, and legend colours print first on every layer.
+It writes `mechanical/keycaps/keycaps.3mf`. Set the printer, process and filament presets, colours, legend font, legend sizes and stroke width in `mechanical/keyboard.toml`, where `[keys]` can give single keys their own colours. The PCB sets only where each cap and legend sits. Each colour becomes one filament, and legend colours print first on every layer.
+
+Choose the print and filament settings in Bambu Studio. Suggested settings for PLA:
+
+- 100% sparse infill
+- Hilbert curve top and bottom surface patterns
+- 235 °C nozzle
+- Part cooling fan at 20% minimum and 30% maximum
+
+The stem legs are 1.3 mm wide. If a printed leg measures narrower or wider, set `stem_correction_mm` to 1.3 minus the measured width and generate the project again.
 
 ## Status
 
