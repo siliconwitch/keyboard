@@ -237,7 +237,7 @@ def build(config, config_dir):
 
         # Home keys get a notch in the middle of their front top edge.
         if key["name"] in ("F", "J"):
-            notch = mesh_object("notch", cap_mesh("notch", 7.0, 3.0, 2.0, 0.2, 0.2, 0.0),
+            notch = mesh_object("notch", cap_mesh("notch", 5.0, 3.0, 2.0, 0.2, 0.2, 0.0),
                                 centre + Vector((0, -depth / 2, height - 1.0)))
             boolean(cap, notch, "DIFFERENCE")
 
