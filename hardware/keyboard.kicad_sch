@@ -6,8 +6,8 @@
 	(paper "User" 406.4 322.58)
 	(title_block
 		(title "Happy Witching Keyboard (HWKB)")
-		(date "2026-12-02")
-		(rev "1.1")
+		(date "2026-12-03")
+		(rev "1.2")
 		(company "https://github.com/siliconwitch/keyboard")
 		(comment 1 "By Raj Nakarja (siliconwitch)")
 	)
