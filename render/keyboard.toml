@@ -25,9 +25,11 @@ roughness = 0.65
 # Reflection strength: 0.5 is glossy plastic, lower is more matte.
 specular = 0.35
 legend_font = "../keycaps/Inter-Regular.ttf"
-# Capital letter heights of single-character legends and of longer legends such as "Shift".
-character_height_mm = 3.5
-word_height_mm = 2.5
+# Capital letter heights of single-character legends, of the upper character on keys with two, and of longer
+# legends such as "Shift".
+character_height_mm = 4.0
+shifted_height_mm = 3.5
+word_height_mm = 2.86
 # Every legend outline is thinned or thickened to this stroke width. 0.42 is the A1's line width.
 legend_stroke_mm = 0.42
 top_mm = 10.0

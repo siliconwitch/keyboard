@@ -234,7 +234,7 @@ def build(config, config_dir):
 
         # I-shaped legs like moulded Choc caps, for the stem's 1.2 × 3.0 mm slots 5.7 mm apart.
         for side in (-1, 1):
-            for leg_width, leg_length, offset in ((0.8, 3.05, 0.0), (1.3, 0.6, -1.225), (1.3, 0.6, 1.225)):
+            for leg_width, leg_length, offset in ((0.8, 3.05, 0.0), (1.42, 0.6, -1.225), (1.42, 0.6, 1.225)):
                 leg = mesh_object("leg", cap_mesh("leg", leg_width, leg_length, 2.8 + 0.5, 0.1, 0.1, 0.0, 0.25),
                                   stem + Vector((side * 5.7 / 2, offset, contact + 0.5)), (math.pi, 0, 0))
                 boolean(cap, leg, "UNION")
@@ -243,11 +243,16 @@ def build(config, config_dir):
         if not key["legends"]:
             continue
 
-        # Legend, two 0.2 mm layers deep. Single characters and words have their own cap heights, which include
-        # the outline offset that sets the stroke width.
+        # Legend, two 0.2 mm layers deep. Characters, shifted characters and words have their own cap heights,
+        # which include the outline offset that sets the stroke width. Legends run top to bottom, so the first of
+        # a stacked pair is the shifted character.
         shapes = []
-        for body, x, y in key["legends"]:
-            cap_height = keycap["character_height_mm"] if len(body) == 1 else keycap["word_height_mm"]
+        for index, (body, x, y) in enumerate(key["legends"]):
+            cap_height = keycap["character_height_mm"]
+            if len(body) > 1:
+                cap_height = keycap["word_height_mm"]
+            elif index == 0 and len(key["legends"]) > 1:
+                cap_height = keycap["shifted_height_mm"]
             size = (cap_height - stroke) / (cap_height_per_size - stem_per_size)
             shapes.append(f"translate([{x}, {-y - size * cap_height_per_size / 2}]) "
                           f"offset(delta={(stroke - size * stem_per_size) / 2}) "
