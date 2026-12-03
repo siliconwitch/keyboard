@@ -228,13 +228,18 @@ def build(config, config_dir):
         width, depth = x2 - x1, y2 - y1
         centre = Vector(((x1 + x2) / 2, -(y1 + y2) / 2, 0))
         stem = Vector((key["switch"][0], -key["switch"][1], 0))
-        fillet = 0.0 if key["name"] in ("F", "J") else 0.7
 
         # The skirt clears the 13.8 mm switch housing. The cavity roof rests on the stem top.
-        cap = mesh_object(f"Keycap {key['reference']}", cap_mesh("cap", width, depth, height, 1.2, 0.8, fillet), centre)
+        cap = mesh_object(f"Keycap {key['reference']}", cap_mesh("cap", width, depth, height, 1.2, 0.8, 0.7), centre)
         cavity = mesh_object("cavity", cap_mesh("cavity", width - 2.0, depth - 2.0, contact + 1, 0.3, 0.3, 0.0),
                              centre + Vector((0, 0, -1)))
         boolean(cap, cavity, "DIFFERENCE")
+
+        # Home keys get a notch in the middle of their front top edge.
+        if key["name"] in ("F", "J"):
+            notch = mesh_object("notch", cap_mesh("notch", 2.0, 3.0, 2.0, 0.2, 0.2, 0.0),
+                                centre + Vector((0, -depth / 2, height - 1.0)))
+            boolean(cap, notch, "DIFFERENCE")
 
         # I-shaped 1.3 × 3.0 mm legs like moulded Choc caps, for the stem's slots 5.7 mm apart. The correction
         # grows the whole outline.
@@ -288,7 +293,7 @@ def build(config, config_dir):
         legend_copy.data = legend.data.copy()
         bpy.context.scene.collection.objects.link(legend_copy)
         boolean(cap, legend_copy, "DIFFERENCE")
-        boolean(legend, mesh_object("cap copy", cap_mesh("cap copy", width, depth, height, 1.2, 0.8, fillet), centre),
+        boolean(legend, mesh_object("cap copy", cap_mesh("cap copy", width, depth, height, 1.2, 0.8, 0.7), centre),
                 "INTERSECT")
         key["parts"].append(("legend", key["legend_colour"], legend))
 
